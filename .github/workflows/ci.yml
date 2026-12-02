@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Unit tests
+        run: dotnet test tests/FinanceTracker.UnitTests --no-build --configuration Release
+
+      # Testcontainers starts PostgreSQL 16 in Docker (available on GitHub runners).
+      - name: Integration tests
+        run: dotnet test tests/FinanceTracker.IntegrationTests --no-build --configuration Release
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --tag finance-tracker-api:ci .
+
+      - name: Smoke test with docker compose
+        run: |
+          docker compose up --detach --build
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://localhost:8080/health; then break; fi
+            sleep 2
+          done
+          curl --silent --fail http://localhost:8080/health
+          curl --silent --fail -X POST http://localhost:8080/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"demo@financetracker.local","password":"Demo1234!"}' > /dev/null
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Tear down
+        if: always()
+        run: docker compose down --volumes
