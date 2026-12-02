@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using System.Text;
+
 using FinanceTracker.Application.Abstractions;
 using FinanceTracker.Domain.Entities;
 using Microsoft.Extensions.Options;
@@ -32,11 +32,9 @@ internal sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider
                 new Claim(JwtRegisteredClaimNames.Name, user.FullName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             ]),
-            SigningCredentials = new SigningCredentials(CreateKey(jwt.SigningKey), SecurityAlgorithms.HmacSha256),
+            SigningCredentials = new SigningCredentials(jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
         };
 
         return new AccessToken(handler.CreateToken(descriptor), expires);
     }
-
-    public static SymmetricSecurityKey CreateKey(string signingKey) => new(Encoding.UTF8.GetBytes(signingKey));
 }

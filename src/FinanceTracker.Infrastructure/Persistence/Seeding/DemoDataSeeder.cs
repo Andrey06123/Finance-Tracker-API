@@ -33,7 +33,7 @@ public sealed class DemoDataSeeder(AppDbContext db, IPasswordHasher passwordHash
             CreatedAt = now,
         };
 
-        Account wallet = NewAccount(user, "Wallet", AccountType.Cash, 150m);
+        Account wallet = NewAccount(user, "Wallet", AccountType.Cash, 1_500m);
         Account card = NewAccount(user, "Main card", AccountType.BankCard, 2_500m);
         Account savings = NewAccount(user, "Savings", AccountType.Savings, 10_000m);
 

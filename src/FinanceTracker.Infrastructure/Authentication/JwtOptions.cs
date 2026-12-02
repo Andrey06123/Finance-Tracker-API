@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 namespace FinanceTracker.Infrastructure.Authentication;
 
@@ -19,4 +21,6 @@ public sealed class JwtOptions
 
     [Range(1, 24 * 60)]
     public int ExpiryMinutes { get; set; } = 60;
+
+    public SymmetricSecurityKey CreateSigningKey() => new(Encoding.UTF8.GetBytes(SigningKey));
 }

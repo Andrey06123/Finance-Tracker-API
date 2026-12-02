@@ -14,6 +14,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        // Same (English) validation messages on every machine, whatever its culture.
+        ValidatorOptions.Global.LanguageManager.Enabled = false;
+
         services.TryAddSingleton(TimeProvider.System);
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, ServiceLifetime.Singleton);
 
