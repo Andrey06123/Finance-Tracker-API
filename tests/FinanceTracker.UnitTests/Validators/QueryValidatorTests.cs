@@ -40,7 +40,7 @@ public class QueryValidatorTests
     {
         var query = new YearMonthQuery { Year = 2024, Month = 2 };
 
-        Assert.Equal(new DateOnly(2024, 2, 1), query.FirstDay);
-        Assert.Equal(new DateOnly(2024, 2, 29), query.LastDay);
+        Assert.Equal(new DateOnly(2024, 2, 1), query.FirstDay());
+        Assert.Equal(new DateOnly(2024, 2, 29), query.LastDay());
     }
 }

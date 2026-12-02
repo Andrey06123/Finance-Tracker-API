@@ -9,9 +9,10 @@ public sealed class YearMonthQuery
 
     public int Month { get; init; }
 
-    public DateOnly FirstDay => new(Year, Month, 1);
+    // Methods, not properties: MVC model validation reads every property, even before the values are validated.
+    public DateOnly FirstDay() => new(Year, Month, 1);
 
-    public DateOnly LastDay => FirstDay.AddMonths(1).AddDays(-1);
+    public DateOnly LastDay() => FirstDay().AddMonths(1).AddDays(-1);
 }
 
 public sealed class YearMonthQueryValidator : AbstractValidator<YearMonthQuery>

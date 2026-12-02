@@ -31,7 +31,7 @@ public sealed class ReportService(
     {
         await monthValidator.ValidateAndThrowAsync(query, cancellationToken);
 
-        PeriodTotals totals = await transactions.GetTotalsAsync(currentUser.UserId, query.FirstDay, query.LastDay, cancellationToken);
+        PeriodTotals totals = await transactions.GetTotalsAsync(currentUser.UserId, query.FirstDay(), query.LastDay(), cancellationToken);
         return new MonthlySummaryDto(query.Year, query.Month, totals.Income, totals.Expenses, totals.Income - totals.Expenses, totals.Count);
     }
 

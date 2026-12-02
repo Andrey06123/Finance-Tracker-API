@@ -96,7 +96,7 @@ public sealed class BudgetService(
 
         Guid userId = currentUser.UserId;
         IReadOnlyList<Budget> monthBudgets = await budgets.ListAsync(userId, query.Year, query.Month, cancellationToken);
-        IReadOnlyList<CategoryTotal> totals = await transactions.GetCategoryTotalsAsync(userId, query.FirstDay, query.LastDay, cancellationToken);
+        IReadOnlyList<CategoryTotal> totals = await transactions.GetCategoryTotalsAsync(userId, query.FirstDay(), query.LastDay(), cancellationToken);
 
         Dictionary<Guid, decimal> spentByCategory = totals
             .Where(t => t.Type == CategoryType.Expense)
